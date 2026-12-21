@@ -6,7 +6,7 @@
 
 <p align="center">
   <strong>Catatan Riwayat Perawatan, PR Sparepart &amp; Pengingat Servis Kendaraan</strong><br />
-  Mobile-First Android Web App (PWA) • Offline-First • Mode Gelap &amp; Terang
+  Mobile-First Android Web App (PWA) • Offline-First • Backup JSON &amp; CSV
 </p>
 
 <p align="center">
@@ -42,7 +42,6 @@ ServisinKita berjalan sebagai **Progressive Web App (PWA)** — ringan, tidak bu
 - **Timeline Riwayat Servis:** Catat banyak item sparepart & jasa dalam satu kunjungan lengkap dengan hitung total biaya otomatis, pencarian instan, dan filter tahun.
 - **Pengingat Ganti Oli & Servis Rutin:** Deteksi otomatis dari riwayat servis, interval bulan & kilometer bisa diatur per unit, dilengkapi tombol **Kalender HP** (Google Calendar) dan notifikasi browser.
 - **Daftar PR Sparepart:** Catat komponen yang mulai aus dan ubah langsung menjadi riwayat servis dalam satu ketukan (*Selesai & Masuk Riwayat*).
-- **Mode Gelap & Mode Terang:** Otomatis mengikuti tema HP atau bisa diganti manual 1 ketukan di header.
 - **Offline-First & Backup JSON + CSV:** Data tersimpan lokal di perangkat (`localStorage`), tanpa login, mendukung **Unduh JSON**, **Unduh CSV (Excel / Google Sheets)**, **Import / Restore JSON & CSV**, dan **Salin Teks WA**.
 
 ---

@@ -2,7 +2,6 @@
   'use strict';
 
   const STORAGE_KEY = 'servisinkita_data_v3';
-  const THEME_KEY = 'servisinkita_theme_v1';
   const NOTIF_LAST_DAY_KEY = 'servisinkita_notif_day_v1';
   const MONTHS_ID = [
     'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun',
@@ -59,9 +58,6 @@
     vehicleList: document.getElementById('vehicleList'),
     storageStatsCard: document.getElementById('storageStatsCard'),
     btnFabAddService: document.getElementById('btnFabAddService'),
-    btnToggleTheme: document.getElementById('btnToggleTheme'),
-    metaColorScheme: document.getElementById('metaColorScheme'),
-    metaThemeColor: document.getElementById('metaThemeColor'),
     btnHeaderInstall: document.getElementById('btnHeaderInstall'),
     btnInstallPwa: document.getElementById('btnInstallPwa'),
     btnSheetInstallNow: document.getElementById('btnSheetInstallNow'),
@@ -2205,44 +2201,6 @@
       renderSummaryCard();
       renderTimeline();
     });
-
-    // Dark / Light Mode Toggle
-    function applyTheme(theme, persist = false) {
-      const isDark = theme === 'dark';
-      document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
-      document.documentElement.style.colorScheme = isDark ? 'dark' : 'light only';
-      if (el.metaColorScheme) {
-        el.metaColorScheme.setAttribute('content', isDark ? 'dark' : 'light only');
-      }
-      if (el.metaThemeColor) {
-        el.metaThemeColor.setAttribute('content', isDark ? '#0b1120' : '#1D4ED8');
-      }
-      if (el.btnToggleTheme) {
-        el.btnToggleTheme.setAttribute(
-          'aria-label',
-          isDark ? 'Ganti ke mode terang' : 'Ganti ke mode gelap'
-        );
-      }
-      if (persist) {
-        try {
-          localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
-        } catch (e) {}
-      }
-    }
-
-    if (el.btnToggleTheme) {
-      el.btnToggleTheme.addEventListener('click', () => {
-        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-        const next = isDark ? 'light' : 'dark';
-        applyTheme(next, true);
-        showToast(next === 'dark' ? 'Mode gelap aktif.' : 'Mode terang aktif.');
-      });
-    }
-
-    applyTheme(
-      document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light',
-      false
-    );
 
     // Timeline Interactions (delegated)
     el.timelineList.addEventListener('click', (e) => {

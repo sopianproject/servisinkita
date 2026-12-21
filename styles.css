@@ -2,8 +2,7 @@
    ServisinKita — Brand Identity Theme (Royal Blue & Orange)
    ========================================================== */
 
-:root,
-[data-theme="light"] {
+:root {
   color-scheme: light only;
   forced-color-adjust: none;
 
@@ -2190,168 +2189,6 @@ button.metric-box:active {
   margin-top: 3px;
 }
 
-/* ---------- Dark Mode Toggle & Material 3 Dark Theme ---------- */
-.theme-toggle-btn {
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  background: var(--bg-surface);
-  border: 1px solid var(--border);
-  color: var(--text-secondary);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  transition: transform 0.12s ease, background 0.18s ease, color 0.18s ease;
-}
-
-.theme-toggle-btn:active {
-  transform: scale(0.92);
-}
-
-.theme-toggle-btn svg {
-  width: 18px;
-  height: 18px;
-}
-
-.theme-toggle-btn .icon-sun {
-  display: none;
-}
-
-[data-theme="dark"] .theme-toggle-btn .icon-moon {
-  display: none;
-}
-
-[data-theme="dark"] .theme-toggle-btn .icon-sun {
-  display: block;
-  color: #fbbf24;
-}
-
-[data-theme="dark"] {
-  color-scheme: dark only;
-  forced-color-adjust: none;
-
-  --bg-page: #020617;
-  --bg-canvas: #0b1120;
-  --bg-surface: #131c31;
-  --bg-surface-soft: #18233a;
-
-  --text-primary: #f1f5f9;
-  --text-secondary: #cbd5e1;
-  --text-muted: #94a3b8;
-
-  --border: #1e293b;
-  --border-strong: #334155;
-
-  /* Primary: Bright Royal Blue on Dark */
-  --emerald: #3b82f6;
-  --emerald-dark: #60a5fa;
-  --emerald-soft: rgba(59, 130, 246, 0.18);
-  --emerald-border: rgba(96, 165, 250, 0.36);
-  --emerald-text: #93c5fd;
-
-  /* Accent: Vibrant Orange #F97316 */
-  --amber: #f97316;
-  --amber-dark: #fb923c;
-  --amber-soft: rgba(249, 115, 22, 0.16);
-  --amber-border: rgba(249, 115, 22, 0.38);
-  --amber-text: #fdba74;
-
-  /* Status: Emerald Green #10B981 */
-  --status-green: #10b981;
-  --status-green-dark: #34d399;
-  --status-green-soft: rgba(16, 185, 129, 0.16);
-  --status-green-border: rgba(16, 185, 129, 0.35);
-  --status-green-text: #6ee7b7;
-
-  --blue-soft: rgba(59, 130, 246, 0.16);
-  --blue-text: #93c5fd;
-
-  --danger: #f43f5e;
-  --danger-dark: #fb7185;
-  --danger-soft: rgba(244, 63, 94, 0.15);
-  --danger-border: rgba(244, 63, 94, 0.34);
-
-  --shadow-card: 0 2px 12px rgba(0, 0, 0, 0.28);
-  --shadow-fab: 0 8px 24px rgba(249, 115, 22, 0.42);
-  --shadow-nav: 0 -4px 20px rgba(0, 0, 0, 0.38);
-}
-
-[data-theme="dark"] .app-header {
-  background: rgba(11, 17, 32, 0.92);
-  border-bottom-color: rgba(30, 41, 59, 0.92);
-}
-
-[data-theme="dark"] .bottom-nav {
-  background: rgba(19, 28, 49, 0.96);
-}
-
-[data-theme="dark"] .nav-badge {
-  border-color: var(--bg-surface);
-}
-
-[data-theme="dark"] .summary-card {
-  background: linear-gradient(135deg, #1d4ed8 0%, #1e40af 60%, #1e3a8a 100%);
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.38);
-}
-
-[data-theme="dark"] .segmented-control {
-  background: #0f172a;
-  border: 1px solid var(--border);
-}
-
-[data-theme="dark"] .odo-tag {
-  background: var(--bg-canvas);
-}
-
-[data-theme="dark"] .pill-plate {
-  background: #020617;
-  border: 1px solid var(--border-strong);
-}
-
-[data-theme="dark"] .reminder-item-card.overdue {
-  background: rgba(244, 63, 94, 0.11);
-}
-
-[data-theme="dark"] .rem-progress-track {
-  background: rgba(255, 255, 255, 0.1);
-}
-
-[data-theme="dark"] .rem-status-pill.none {
-  background: #1e293b;
-  color: var(--text-secondary);
-}
-
-[data-theme="dark"] .sheet-overlay {
-  background: rgba(2, 6, 23, 0.72);
-}
-
-[data-theme="dark"] .btn-primary,
-[data-theme="dark"] .install-header-btn,
-[data-theme="dark"] .vehicle-chip.active {
-  background: #2563eb;
-  color: #ffffff;
-}
-
-[data-theme="dark"] .fab {
-  background: #f97316;
-  color: #ffffff;
-}
-
-[data-theme="dark"] .btn-complete-pr {
-  background: #10b981;
-  color: #ffffff;
-}
-
-[data-theme="dark"] .vehicle-chip.active {
-  border-color: #60a5fa;
-}
-
-[data-theme="dark"] .toast {
-  background: #f8fafc;
-  color: #0f172a;
-}
-
 /* Status Emerald Green Overrides (matches brand palette Status: #10B981) */
 .todo-card.done {
   border-left-color: var(--status-green);
@@ -2427,14 +2264,6 @@ button.metric-box:active {
   background: linear-gradient(to left, rgba(248, 250, 252, 0.98) 38%, rgba(248, 250, 252, 0));
 }
 
-[data-theme="dark"] .chip-bar-wrap::before {
-  background: linear-gradient(to right, rgba(11, 17, 32, 0.98) 38%, rgba(11, 17, 32, 0));
-}
-
-[data-theme="dark"] .chip-bar-wrap::after {
-  background: linear-gradient(to left, rgba(11, 17, 32, 0.98) 38%, rgba(11, 17, 32, 0));
-}
-
 .chip-bar-wrap.can-scroll-left::before {
   opacity: 1;
 }
@@ -2495,10 +2324,6 @@ button.metric-box:active {
   background: rgba(100, 116, 139, 0.22);
   overflow: hidden;
   position: relative;
-}
-
-[data-theme="dark"] .chip-scroll-indicator {
-  background: rgba(148, 163, 184, 0.2);
 }
 
 .chip-scroll-thumb {
