@@ -43,13 +43,13 @@ ServisinKita berjalan sebagai **Progressive Web App (PWA)** — ringan, tidak bu
 - **Pengingat Ganti Oli & Servis Rutin:** Deteksi otomatis dari riwayat servis, interval bulan & kilometer bisa diatur per unit, dilengkapi tombol **Kalender HP** (Google Calendar) dan notifikasi browser.
 - **Daftar PR Sparepart:** Catat komponen yang mulai aus dan ubah langsung menjadi riwayat servis dalam satu ketukan (*Selesai & Masuk Riwayat*).
 - **Mode Gelap & Mode Terang:** Otomatis mengikuti tema HP atau bisa diganti manual 1 ketukan di header.
-- **Offline-First & Backup JSON:** Data tersimpan lokal di perangkat (`localStorage`), tanpa login, mendukung **Unduh File JSON**, **Import / Restore JSON**, dan **Salin Teks WA**.
+- **Offline-First & Backup JSON + CSV:** Data tersimpan lokal di perangkat (`localStorage`), tanpa login, mendukung **Unduh JSON**, **Unduh CSV (Excel / Google Sheets)**, **Import / Restore JSON & CSV**, dan **Salin Teks WA**.
 
 ---
 
 ## Cara Pakai dengan Data Pribadi
 1. Aplikasi pertama kali menampilkan **data contoh (dummy)** agar mudah dicoba.
 2. Buka tab **Backup**:
-   - Pilih **Pilih File Backup (.json)** untuk mengimpor catatan pribadi Anda, **atau**
+   - Pilih **Pilih File Backup (.json / .csv)** untuk mengimpor catatan pribadi Anda, **atau**
    - Pilih **Kosongkan Data** untuk mulai mencatat kendaraan dari awal.
-3. Gunakan **Unduh File JSON** secara berkala untuk menyimpan cadangan ke Google Drive atau WhatsApp.
+3. Gunakan **Unduh JSON** atau **Unduh CSV** secara berkala untuk menyimpan cadangan ke Google Drive, Excel/Google Sheets, atau WhatsApp.

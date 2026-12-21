@@ -134,6 +134,7 @@
 
     // Backup
     btnExportJson: document.getElementById('btnExportJson'),
+    btnExportCsv: document.getElementById('btnExportCsv'),
     btnCopyWaSummary: document.getElementById('btnCopyWaSummary'),
     btnImportJson: document.getElementById('btnImportJson'),
     importFileInput: document.getElementById('importFileInput'),
@@ -1703,9 +1704,7 @@
   }
 
   /* ---------------- Backup / Share Utilities ---------------- */
-  function exportJson() {
-    const filename = `servisinkita-backup-${getTodayLocal()}.json`;
-    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  function triggerFileDownload(blob, filename) {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
@@ -1714,7 +1713,297 @@
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  function exportJson() {
+    const filename = `servisinkita-backup-${getTodayLocal()}.json`;
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    triggerFileDownload(blob, filename);
     showToast(`Backup ${filename} diunduh.`);
+  }
+
+  function escapeCsvCell(val) {
+    const str = String(val ?? '');
+    if (/[",\r\n;]/.test(str)) {
+      return `"${str.replace(/"/g, '""')}"`;
+    }
+    return str;
+  }
+
+  function buildCsvContent(sourceData) {
+    const headers = [
+      'Tipe', 'Kendaraan', 'Jenis', 'Plat', 'Tanggal',
+      'Odometer', 'Item_atau_PR', 'Biaya', 'Status_PR',
+      'Kategori', 'Catatan', 'ID_Grup'
+    ];
+    const rows = [headers.join(',')];
+    const vehicleMap = new Map();
+    (sourceData.vehicles || []).forEach((v) => vehicleMap.set(v.id, v));
+
+    // 1. Vehicles metadata rows (preserves notes, plate, and custom reminders)
+    (sourceData.vehicles || []).forEach((v) => {
+      const rem = normalizeReminders(v.reminders);
+      const remSpec = `oil:${rem.oilMonths}m/${rem.oilKm}km;srv:${rem.serviceMonths}m/${rem.serviceKm}km`;
+      rows.push([
+        'KENDARAAN',
+        v.name || '',
+        v.type || 'Motor',
+        v.plate || '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        remSpec,
+        v.notes || '',
+        v.id || ''
+      ].map(escapeCsvCell).join(','));
+    });
+
+    // 2. Service Logs (newest first, 1 row per item)
+    const sortedLogs = (sourceData.logs || []).slice().sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+    sortedLogs.forEach((log) => {
+      const v = vehicleMap.get(log.vehicleId) || { name: 'Kendaraan', type: 'Motor', plate: '' };
+      const tags = (Array.isArray(log.tags) ? log.tags : detectTagsFromItems(log.items || [], log.notes || '')).join(';');
+      const items = log.items && log.items.length > 0 ? log.items : [{ name: 'Servis kendaraan', cost: 0 }];
+      items.forEach((item) => {
+        rows.push([
+          'SERVIS',
+          v.name || '',
+          v.type || 'Motor',
+          v.plate || '',
+          log.date || '',
+          log.odometer || '',
+          item.name || '',
+          Number(item.cost) || 0,
+          '',
+          tags,
+          log.notes || '',
+          log.id || ''
+        ].map(escapeCsvCell).join(','));
+      });
+    });
+
+    // 3. Maintenance PR / To-Dos
+    (sourceData.todos || []).forEach((todo) => {
+      const v = vehicleMap.get(todo.vehicleId) || { name: 'Kendaraan', type: 'Motor', plate: '' };
+      rows.push([
+        'PR',
+        v.name || '',
+        v.type || 'Motor',
+        v.plate || '',
+        todo.createdAt || '',
+        '',
+        todo.text || '',
+        '',
+        todo.done ? 'Selesai' : 'Aktif',
+        '',
+        todo.completedAt || '',
+        todo.id || ''
+      ].map(escapeCsvCell).join(','));
+    });
+
+    return '\uFEFF' + rows.join('\r\n');
+  }
+
+  function exportCsv() {
+    const filename = `servisinkita-backup-${getTodayLocal()}.csv`;
+    const csv = buildCsvContent(data);
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    triggerFileDownload(blob, filename);
+    showToast(`Backup ${filename} diunduh.`);
+  }
+
+  function parseCsvRows(text) {
+    const cleaned = String(text || '').replace(/^\uFEFF/, '');
+    const firstLine = cleaned.split(/\r?\n/, 1)[0] || '';
+    const commaCount = (firstLine.match(/,/g) || []).length;
+    const semiCount = (firstLine.match(/;/g) || []).length;
+    const delim = semiCount > commaCount ? ';' : ',';
+
+    const rows = [];
+    let row = [];
+    let field = '';
+    let inQuotes = false;
+
+    for (let i = 0; i < cleaned.length; i++) {
+      const ch = cleaned[i];
+      if (inQuotes) {
+        if (ch === '"') {
+          if (cleaned[i + 1] === '"') {
+            field += '"';
+            i++;
+          } else {
+            inQuotes = false;
+          }
+        } else {
+          field += ch;
+        }
+      } else if (ch === '"') {
+        inQuotes = true;
+      } else if (ch === delim) {
+        row.push(field);
+        field = '';
+      } else if (ch === '\r') {
+        if (cleaned[i + 1] === '\n') i++;
+        row.push(field);
+        rows.push(row);
+        row = [];
+        field = '';
+      } else if (ch === '\n') {
+        row.push(field);
+        rows.push(row);
+        row = [];
+        field = '';
+      } else {
+        field += ch;
+      }
+    }
+    if (field.length > 0 || row.length > 0) {
+      row.push(field);
+      rows.push(row);
+    }
+    return rows.filter((r) => r.some((cell) => cell.trim() !== ''));
+  }
+
+  function parseReminderSpec(spec) {
+    const rem = { ...DEFAULT_REMINDERS };
+    if (!spec) return rem;
+    const oilM = spec.match(/oil:(\d+)m\/(\d+)km/i);
+    if (oilM) {
+      rem.oilMonths = Number(oilM[1]) || rem.oilMonths;
+      rem.oilKm = Number(oilM[2]) || 0;
+    }
+    const srvM = spec.match(/srv:(\d+)m\/(\d+)km/i);
+    if (srvM) {
+      rem.serviceMonths = Number(srvM[1]) || rem.serviceMonths;
+      rem.serviceKm = Number(srvM[2]) || 0;
+    }
+    return rem;
+  }
+
+  function parseCsvToData(text) {
+    const rows = parseCsvRows(text);
+    if (rows.length < 2) return null;
+
+    const headerMap = {};
+    rows[0].forEach((h, idx) => {
+      headerMap[h.trim().toLowerCase().replace(/\s+/g, '_')] = idx;
+    });
+
+    const col = (r, keys) => {
+      for (let i = 0; i < keys.length; i++) {
+        const idx = headerMap[keys[i]];
+        if (idx !== undefined && r[idx] !== undefined) return r[idx].trim();
+      }
+      return '';
+    };
+
+    if (headerMap['kendaraan'] === undefined && headerMap['item_atau_pr'] === undefined && headerMap['item'] === undefined) {
+      return null;
+    }
+
+    const vehicles = [];
+    const vehiclesByKey = new Map();
+    const todos = [];
+    const logsMap = new Map();
+
+    function ensureVehicle(name, type, plate, preferredId) {
+      const cleanName = name || 'Kendaraan';
+      const key = cleanName.toLowerCase();
+      if (vehiclesByKey.has(key)) {
+        const existing = vehiclesByKey.get(key);
+        if (plate && !existing.plate) existing.plate = plate;
+        if (type && !existing.type) existing.type = type;
+        return existing;
+      }
+      const v = {
+        id: preferredId || genId('veh'),
+        name: cleanName,
+        type: type || 'Motor',
+        plate: plate || '',
+        notes: '',
+        reminders: { ...DEFAULT_REMINDERS }
+      };
+      vehicles.push(v);
+      vehiclesByKey.set(key, v);
+      return v;
+    }
+
+    for (let i = 1; i < rows.length; i++) {
+      const r = rows[i];
+      const tipe = (col(r, ['tipe', 'type']) || 'SERVIS').toUpperCase();
+      const vName = col(r, ['kendaraan', 'unit', 'vehicle']);
+      const vType = col(r, ['jenis']);
+      const vPlate = col(r, ['plat', 'plate']);
+      const dateStr = col(r, ['tanggal', 'date']);
+      const odoStr = col(r, ['odometer', 'km']);
+      const itemText = col(r, ['item_atau_pr', 'item', 'sparepart', 'keterangan']);
+      const costNum = parseNumeric(col(r, ['biaya', 'harga', 'cost']));
+      const statusPr = col(r, ['status_pr', 'status']);
+      const kategori = col(r, ['kategori', 'tags']);
+      const catatan = col(r, ['catatan', 'notes']);
+      const groupId = col(r, ['id_grup', 'id']);
+
+      if (!vName && !itemText) continue;
+
+      if (tipe === 'KENDARAAN') {
+        const v = ensureVehicle(vName, vType, vPlate, groupId);
+        if (vType) v.type = vType;
+        if (vPlate) v.plate = vPlate;
+        if (catatan) v.notes = catatan;
+        if (kategori) v.reminders = parseReminderSpec(kategori);
+        continue;
+      }
+
+      const v = ensureVehicle(vName, vType, vPlate);
+
+      if (tipe === 'PR' || tipe === 'TODO') {
+        if (!itemText) continue;
+        const done = /selesai|done|true|ya/i.test(statusPr);
+        const todoObj = {
+          id: groupId || genId('pr'),
+          vehicleId: v.id,
+          text: itemText,
+          createdAt: dateStr || getTodayLocal(),
+          done
+        };
+        if (done && catatan) todoObj.completedAt = catatan;
+        todos.push(todoObj);
+        continue;
+      }
+
+      // Default: SERVIS
+      if (!itemText) continue;
+      const logKey = groupId || `${v.id}::${dateStr || getTodayLocal()}`;
+      if (!logsMap.has(logKey)) {
+        const explicitTags = kategori
+          ? kategori.split(/[;|,]/).map((s) => s.trim().toLowerCase()).filter((t) => t === 'oil' || t === 'service')
+          : [];
+        logsMap.set(logKey, {
+          id: groupId || genId('log'),
+          vehicleId: v.id,
+          date: dateStr || getTodayLocal(),
+          odometer: parseNumeric(odoStr) || null,
+          notes: catatan || '',
+          tags: explicitTags,
+          items: []
+        });
+      }
+      const logEntry = logsMap.get(logKey);
+      logEntry.items.push({ name: itemText, cost: costNum });
+      if (catatan && !logEntry.notes) logEntry.notes = catatan;
+      const odoVal = parseNumeric(odoStr);
+      if (odoVal > 0 && !logEntry.odometer) logEntry.odometer = odoVal;
+    }
+
+    const logs = Array.from(logsMap.values()).map((l) => ({
+      ...l,
+      tags: l.tags.length > 0 ? l.tags : detectTagsFromItems(l.items, l.notes)
+    }));
+
+    if (vehicles.length === 0 && logs.length === 0 && todos.length === 0) return null;
+    return normalizeData({ vehicles, todos, logs });
   }
 
   function copyTextToClipboard(text, successMsg) {
@@ -1799,13 +2088,25 @@
     const reader = new FileReader();
     reader.onload = () => {
       try {
-        const parsed = JSON.parse(String(reader.result || ''));
-        if (!isValidSchema(parsed)) {
-          showToast('Format file JSON tidak valid.');
+        const rawText = String(reader.result || '');
+        const isCsvFile = /\.csv$/i.test(file.name) || (!rawText.trim().startsWith('{') && rawText.includes(','));
+        let parsed = null;
+        let formatLabel = 'JSON';
+
+        if (isCsvFile) {
+          formatLabel = 'CSV';
+          parsed = parseCsvToData(rawText);
+        } else {
+          const jsonObj = JSON.parse(rawText);
+          if (isValidSchema(jsonObj)) parsed = normalizeData(jsonObj);
+        }
+
+        if (!parsed) {
+          showToast(`Format file ${formatLabel} tidak dikenali.`);
           return;
         }
         openConfirm({
-          title: 'Pulihkan Data Backup?',
+          title: `Pulihkan Data (${formatLabel})?`,
           message: `File berisi ${parsed.vehicles.length} kendaraan, ${parsed.logs.length} riwayat servis, dan ${parsed.todos.length} daftar PR. Data saat ini akan diganti.`,
           confirmLabel: 'Pulihkan Data',
           isDanger: false,
@@ -1815,11 +2116,11 @@
             ui.expandedLogIds.clear();
             saveData();
             renderAll();
-            showToast('Data berhasil dipulihkan dari backup!');
+            showToast(`Data berhasil dipulihkan dari ${formatLabel}!`);
           }
         });
       } catch (err) {
-        showToast('Gagal membaca file JSON.');
+        showToast('Gagal membaca file backup.');
       }
     };
     reader.readAsText(file);
@@ -2167,6 +2468,9 @@
 
     // Backup Actions
     el.btnExportJson.addEventListener('click', exportJson);
+    if (el.btnExportCsv) {
+      el.btnExportCsv.addEventListener('click', exportCsv);
+    }
     el.btnCopyWaSummary.addEventListener('click', () => {
       copyTextToClipboard(buildFullWaSummary(), 'Ringkasan riwayat WA disalin!');
     });

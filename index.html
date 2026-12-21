@@ -226,14 +226,15 @@
                 </svg>
               </div>
               <div>
-                <h3>Export Backup (JSON)</h3>
-                <p>Unduh seluruh kendaraan, riwayat servis, dan daftar PR ke file <code>.json</code> untuk disimpan di Google Drive atau WhatsApp.</p>
+                <h3>Export Backup (JSON &amp; CSV)</h3>
+                <p>Unduh seluruh data ke file <code>.json</code> (backup lengkap) atau <code>.csv</code> (bisa dibuka &amp; diedit di Excel / Google Sheets).</p>
               </div>
             </div>
-            <div class="backup-btn-row">
-              <button type="button" class="btn-primary" id="btnExportJson">Unduh File JSON</button>
-              <button type="button" class="btn-outline" id="btnCopyWaSummary">Salin Teks WA</button>
+            <div class="backup-btn-row" style="grid-template-columns: 1fr 1fr; margin-bottom: 8px;">
+              <button type="button" class="btn-primary" id="btnExportJson">Unduh JSON</button>
+              <button type="button" class="btn-tonal-emerald" id="btnExportCsv" style="min-height:48px;">Unduh CSV</button>
             </div>
+            <button type="button" class="btn-outline full-width" id="btnCopyWaSummary">Salin Ringkasan Teks WA</button>
           </div>
 
           <div class="surface-card backup-action-card">
@@ -246,12 +247,12 @@
                 </svg>
               </div>
               <div>
-                <h3>Import / Restore JSON</h3>
-                <p>Pulihkan data dari file cadangan <code>.json</code> saat pindah HP atau menghapus cache browser.</p>
+                <h3>Import / Restore (JSON &amp; CSV)</h3>
+                <p>Pulihkan data dari file cadangan <code>.json</code> atau <code>.csv</code> (Excel / Google Sheets) saat pindah HP.</p>
               </div>
             </div>
-            <input type="file" id="importFileInput" accept=".json,application/json" class="sr-only">
-            <button type="button" class="btn-outline full-width" id="btnImportJson">Pilih File Backup (.json)</button>
+            <input type="file" id="importFileInput" accept=".json,.csv,application/json,text/csv,text/plain" class="sr-only">
+            <button type="button" class="btn-outline full-width" id="btnImportJson">Pilih File Backup (.json / .csv)</button>
           </div>
 
           <div class="surface-card backup-action-card danger-card">
