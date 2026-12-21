@@ -196,28 +196,6 @@ button {
   font-weight: 500;
 }
 
-.offline-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 11px;
-  min-height: 34px;
-  border-radius: var(--radius-pill);
-  background: var(--bg-surface);
-  border: 1px solid var(--border);
-  font-size: 0.75rem;
-  font-weight: 600;
-  color: var(--status-green-text);
-}
-
-.status-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--status-green);
-  box-shadow: 0 0 0 3px var(--status-green-soft);
-}
-
 /* ---------- Horizontal Swipeable Vehicle Chips ---------- */
 .chip-bar {
   display: flex;

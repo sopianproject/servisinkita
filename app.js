@@ -66,7 +66,6 @@
     btnSheetInstallNow: document.getElementById('btnSheetInstallNow'),
     installCardDesc: document.getElementById('installCardDesc'),
     installSheetOverlay: document.getElementById('installSheetOverlay'),
-    btnOfflineInfo: document.getElementById('btnOfflineInfo'),
 
     // Service Sheet
     serviceSheetOverlay: document.getElementById('serviceSheetOverlay'),
@@ -2204,11 +2203,6 @@
       ui.selectedYear = el.yearFilter.value;
       renderSummaryCard();
       renderTimeline();
-    });
-
-    // Offline Pill
-    el.btnOfflineInfo.addEventListener('click', () => {
-      showToast('Data tersimpan otomatis di HP (offline-first).');
     });
 
     // Dark / Light Mode Toggle

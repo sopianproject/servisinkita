@@ -1,4 +1,4 @@
-const CACHE_NAME = 'servisinkita-v12';
+const CACHE_NAME = 'servisinkita-v13';
 const ASSETS = [
   './',
   './index.html',
