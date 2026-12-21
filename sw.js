@@ -1,14 +1,15 @@
-const CACHE_NAME = 'servisinkita-v15';
+const CACHE_NAME = 'servisinkita-v16';
 const ASSETS = [
   './',
   './index.html',
   './styles.css?v=4',
   './seed-data.js?v=4',
-  './app.js?v=4',
-  './manifest.webmanifest?v=2',
-  './icons/icon-192.png?v=2',
-  './icons/icon-512.png?v=2',
-  './icons/icon.svg?v=2'
+  './app.js?v=5',
+  './manifest.webmanifest?v=5',
+  './icons/favicon.png?v=5',
+  './icons/icon-mark-192.png?v=5',
+  './icons/icon-192.png?v=5',
+  './icons/icon-512.png?v=5'
 ];
 
 self.addEventListener('install', (event) => {

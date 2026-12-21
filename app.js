@@ -519,7 +519,7 @@
       if (forceTest) {
         new Notification('Servisinkita — Pengingat Aktif', {
           body: 'Semua jadwal ganti oli dan servis masih aman.',
-          icon: './icons/icon-192.png?v=2'
+          icon: './icons/icon-192.png?v=5'
         });
       }
       return;
@@ -531,7 +531,7 @@
       .join(', ');
     new Notification(`Waktunya Perawatan (${allDue.length} jadwal)`, {
       body: `${preview}${allDue.length > 3 ? ', dll.' : ''}. Ketuk untuk buka Servisinkita.`,
-      icon: './icons/icon-192.png?v=2'
+      icon: './icons/icon-192.png?v=5'
     });
     try {
       localStorage.setItem(NOTIF_LAST_DAY_KEY, today);
@@ -2583,9 +2583,14 @@
   /* ---------------- Service Worker ---------------- */
   function registerServiceWorker() {
     if ('serviceWorker' in navigator && (location.protocol === 'http:' || location.protocol === 'https:')) {
-      navigator.serviceWorker.register('./sw.js').catch(() => {
-        // Ignore registration errors in restricted contexts
-      });
+      navigator.serviceWorker
+        .register('./sw.js', { updateViaCache: 'none' })
+        .then((reg) => {
+          if (reg && typeof reg.update === 'function') reg.update();
+        })
+        .catch(() => {
+          // Ignore registration errors in restricted contexts
+        });
     }
   }
 
