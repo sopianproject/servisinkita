@@ -10,23 +10,21 @@
 </p>
 
 <p align="center">
-  <a href="https://USERNAME.github.io/servisinkita/?install=1">
+  <a href="https://sopianproject.github.io/servisinkita/?install=1">
     <img src="https://img.shields.io/badge/Download_%2F_Pasang_Aplikasi-1D4ED8?style=for-the-badge&logo=android&logoColor=white" alt="Download / Pasang Aplikasi" />
   </a>
-  <a href="https://USERNAME.github.io/servisinkita/">
+  <a href="https://sopianproject.github.io/servisinkita/">
     <img src="https://img.shields.io/badge/Buka_Web_App-F97316?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Buka Web App" />
   </a>
 </p>
-
-> **Catatan sebelum publish:** Ganti `USERNAME` pada tautan di atas (dan di bawah) dengan username GitHub Anda.
 
 ---
 
 ## Download / Pasang Aplikasi di HP (Web App)
 ServisinKita berjalan sebagai **Progressive Web App (PWA)** — ringan, tidak butuh Play Store, tampil layar penuh seperti aplikasi Android, dan tetap bisa dibuka saat **offline di bengkel**.
 
-- **Link Download / Pasang Aplikasi:** [Pasang ServisinKita di HP](https://USERNAME.github.io/servisinkita/?install=1)
-- **Link Buka Langsung di Browser:** [Buka ServisinKita](https://USERNAME.github.io/servisinkita/)
+- **Link Download / Pasang Aplikasi:** [Pasang ServisinKita di HP](https://sopianproject.github.io/servisinkita/?install=1)
+- **Link Buka Langsung di Browser:** [Buka ServisinKita](https://sopianproject.github.io/servisinkita/)
 
 ### Cara Pasang di HP Android (Google Chrome)
 1. Buka link **Pasang ServisinKita di HP** di Google Chrome HP Anda.
