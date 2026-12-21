@@ -60,6 +60,7 @@
     storageStatsCard: document.getElementById('storageStatsCard'),
     btnFabAddService: document.getElementById('btnFabAddService'),
     btnToggleTheme: document.getElementById('btnToggleTheme'),
+    metaColorScheme: document.getElementById('metaColorScheme'),
     metaThemeColor: document.getElementById('metaThemeColor'),
     btnHeaderInstall: document.getElementById('btnHeaderInstall'),
     btnInstallPwa: document.getElementById('btnInstallPwa'),
@@ -2208,10 +2209,10 @@
     // Dark / Light Mode Toggle
     function applyTheme(theme, persist = false) {
       const isDark = theme === 'dark';
-      if (isDark) {
-        document.documentElement.setAttribute('data-theme', 'dark');
-      } else {
-        document.documentElement.removeAttribute('data-theme');
+      document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+      document.documentElement.style.colorScheme = isDark ? 'dark' : 'light only';
+      if (el.metaColorScheme) {
+        el.metaColorScheme.setAttribute('content', isDark ? 'dark' : 'light only');
       }
       if (el.metaThemeColor) {
         el.metaThemeColor.setAttribute('content', isDark ? '#0b1120' : '#1D4ED8');
@@ -2224,7 +2225,7 @@
       }
       if (persist) {
         try {
-          localStorage.setItem(THEME_KEY, theme);
+          localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
         } catch (e) {}
       }
     }
