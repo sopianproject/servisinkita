@@ -1,0 +1,6 @@
+# Jangan upload data pribadi & dokumen lokal ke GitHub publik
+backup-data-pribadi-*.json
+servisinkita-backup-*.json
+*.docx
+product_requirements_document_servisinkita.md
+.DS_Store

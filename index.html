@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#1D4ED8" id="metaThemeColor">
+  <meta name="description" content="ServisinKita — Catatan riwayat perawatan, PR sparepart, dan pengeluaran kendaraan pribadi & keluarga.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="ServisinKita">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>ServisinKita — Catatan Servis Kendaraan</title>
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('servisinkita_theme_v1');
+        var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        var theme = saved === 'dark' || saved === 'light' ? saved : (prefersDark ? 'dark' : 'light');
+        if (theme === 'dark') {
+          document.documentElement.setAttribute('data-theme', 'dark');
+          var meta = document.getElementById('metaThemeColor');
+          if (meta) meta.setAttribute('content', '#0b1120');
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="icon" type="image/png" href="./icons/icon-192.png?v=2">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png?v=2">
+  <link rel="manifest" href="./manifest.webmanifest?v=2">
+  <link rel="stylesheet" href="./styles.css?v=2">
+</head>
+<body>
+  <div class="app-shell" id="app">
+    <!-- Sticky Top Header -->
+    <header class="app-header">
+      <div class="header-top">
+        <div class="brand">
+          <div class="brand-logo" aria-hidden="true">
+            <img src="./icons/icon-192.png?v=2" alt="Logo ServisinKita" class="brand-logo-img">
+          </div>
+          <div>
+            <h1 class="brand-title">Servisin<span class="brand-accent">Kita</span></h1>
+            <p class="brand-subtitle">Catatan &amp; Servis Motor</p>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button type="button" class="theme-toggle-btn" id="btnToggleTheme" aria-label="Ganti mode terang atau gelap" title="Ganti mode tampilan">
+            <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+            </svg>
+            <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="5"/>
+              <line x1="12" y1="1" x2="12" y2="3"/>
+              <line x1="12" y1="21" x2="12" y2="23"/>
+              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+              <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+              <line x1="1" y1="12" x2="3" y2="12"/>
+              <line x1="21" y1="12" x2="23" y2="12"/>
+              <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+              <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+            </svg>
+          </button>
+          <button type="button" class="install-header-btn" id="btnHeaderInstall" title="Pasang Servisinkita di HP">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="7 10 12 15 17 10"/>
+              <line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+            <span>Pasang App</span>
+          </button>
+          <button type="button" class="offline-pill" id="btnOfflineInfo" title="Status penyimpanan lokal">
+            <span class="status-dot"></span>
+            <span>Offline</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Horizontal Swipeable Vehicle Filter Chips -->
+      <div class="chip-bar-wrap" id="chipBarWrap">
+        <button type="button" class="chip-scroll-btn left hidden" id="btnChipScrollLeft" aria-label="Geser daftar unit ke kiri">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="15 18 9 12 15 6"/>
+          </svg>
+        </button>
+        <nav class="chip-bar" id="vehicleChips" aria-label="Filter kendaraan"></nav>
+        <button type="button" class="chip-scroll-btn right hidden" id="btnChipScrollRight" aria-label="Geser daftar unit ke kanan">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="9 18 15 12 9 6"/>
+          </svg>
+        </button>
+        <div class="chip-scroll-indicator hidden" id="chipScrollIndicator" aria-hidden="true">
+          <div class="chip-scroll-thumb" id="chipScrollThumb"></div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Scrollable Content -->
+    <main class="app-main" id="mainContent">
+      <!-- TAB 1: RIWAYAT -->
+      <section class="tab-panel active" id="panel-riwayat" data-tab="riwayat" aria-label="Riwayat Servis">
+        <!-- Summary Metrics Card -->
+        <div class="summary-card" id="summaryCard"></div>
+
+        <!-- Pengingat Ganti Oli & Servis -->
+        <section class="reminder-section" id="reminderSection" aria-label="Pengingat Ganti Oli dan Servis"></section>
+
+        <!-- Search & Year Filter -->
+        <div class="filter-bar">
+          <div class="search-box">
+            <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"/>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+            <input
+              type="search"
+              id="searchInput"
+              class="search-input"
+              placeholder="Cari oli, kampas, busi, ban..."
+              autocomplete="off"
+              enterkeyhint="search"
+            >
+            <button type="button" id="btnClearSearch" class="clear-btn hidden" aria-label="Hapus pencarian">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+                <line x1="18" y1="6" x2="6" y2="18"/>
+                <line x1="6" y1="6" x2="18" y2="18"/>
+              </svg>
+            </button>
+          </div>
+          <div class="select-wrap">
+            <select id="yearFilter" class="year-select" aria-label="Filter tahun servis">
+              <option value="all">Semua Thn</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Active Filter Info -->
+        <div id="filterInfoRow" class="filter-info-row hidden"></div>
+
+        <!-- Service Timeline List -->
+        <div id="timelineList" class="card-stack"></div>
+      </section>
+
+      <!-- TAB 2: PR / RENCANA -->
+      <section class="tab-panel" id="panel-pr" data-tab="pr" aria-label="PR dan Rencana Ganti Komponen">
+        <div class="section-header-row">
+          <div>
+            <h2 class="section-title">PR / Rencana Ganti</h2>
+            <p class="section-desc">Catat komponen aus agar tidak lupa saat ke bengkel.</p>
+          </div>
+          <button type="button" class="btn-tonal-amber" id="btnOpenAddTodo">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+              <line x1="12" y1="5" x2="12" y2="19"/>
+              <line x1="5" y1="12" x2="19" y2="12"/>
+            </svg>
+            <span>PR Baru</span>
+          </button>
+        </div>
+
+        <div class="segmented-control" role="tablist" aria-label="Status PR">
+          <button type="button" class="seg-btn active" data-pr-filter="active" id="segPrActive">
+            Aktif <span class="seg-count" id="countPrActive">0</span>
+          </button>
+          <button type="button" class="seg-btn" data-pr-filter="done" id="segPrDone">
+            Selesai <span class="seg-count" id="countPrDone">0</span>
+          </button>
+        </div>
+
+        <div id="todoList" class="card-stack"></div>
+      </section>
+
+      <!-- TAB 3: KENDARAAN (GARASI) -->
+      <section class="tab-panel" id="panel-kendaraan" data-tab="kendaraan" aria-label="Daftar Kendaraan">
+        <div class="section-header-row">
+          <div>
+            <h2 class="section-title">Garasi Kendaraan</h2>
+            <p class="section-desc">Kelola unit motor, mobil, dan ringkasan biayanya.</p>
+          </div>
+          <button type="button" class="btn-tonal-emerald" id="btnOpenAddVehicle">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+              <line x1="12" y1="5" x2="12" y2="19"/>
+              <line x1="5" y1="12" x2="19" y2="12"/>
+            </svg>
+            <span>Unit Baru</span>
+          </button>
+        </div>
+
+        <div id="vehicleList" class="card-stack"></div>
+      </section>
+
+      <!-- TAB 4: BACKUP -->
+      <section class="tab-panel" id="panel-backup" data-tab="backup" aria-label="Backup dan Restore Data">
+        <div class="section-header-row">
+          <div>
+            <h2 class="section-title">Backup &amp; Data Lokal</h2>
+            <p class="section-desc">Data tersimpan otomatis di HP. Cadangkan berkala agar aman.</p>
+          </div>
+        </div>
+
+        <!-- Storage Status Card -->
+        <div class="surface-card storage-card" id="storageStatsCard"></div>
+
+        <!-- Install PWA Tip Card -->
+        <div class="surface-card install-card" id="installCard">
+          <div class="install-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="5" y="2" width="14" height="20" rx="2" ry="2"/>
+              <line x1="12" y1="18" x2="12.01" y2="18"/>
+            </svg>
+          </div>
+          <div class="install-body">
+            <h3>Pasang Aplikasi di HP (Web App)</h3>
+            <p id="installCardDesc">Pasang Servisinkita langsung ke layar utama HP Android agar terbuka layar penuh seperti aplikasi asli dan tetap jalan tanpa internet.</p>
+            <button type="button" class="btn-primary" id="btnInstallPwa" style="min-height:42px;font-size:0.85rem;">Download / Pasang Aplikasi</button>
+          </div>
+        </div>
+
+        <!-- Action Cards -->
+        <div class="card-stack">
+          <div class="surface-card backup-action-card">
+            <div class="backup-action-head">
+              <div class="action-icon emerald">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                  <polyline points="7 10 12 15 17 10"/>
+                  <line x1="12" y1="15" x2="12" y2="3"/>
+                </svg>
+              </div>
+              <div>
+                <h3>Export Backup (JSON)</h3>
+                <p>Unduh seluruh kendaraan, riwayat servis, dan daftar PR ke file <code>.json</code> untuk disimpan di Google Drive atau WhatsApp.</p>
+              </div>
+            </div>
+            <div class="backup-btn-row">
+              <button type="button" class="btn-primary" id="btnExportJson">Unduh File JSON</button>
+              <button type="button" class="btn-outline" id="btnCopyWaSummary">Salin Teks WA</button>
+            </div>
+          </div>
+
+          <div class="surface-card backup-action-card">
+            <div class="backup-action-head">
+              <div class="action-icon blue">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                  <polyline points="17 8 12 3 7 8"/>
+                  <line x1="12" y1="3" x2="12" y2="15"/>
+                </svg>
+              </div>
+              <div>
+                <h3>Import / Restore JSON</h3>
+                <p>Pulihkan data dari file cadangan <code>.json</code> saat pindah HP atau menghapus cache browser.</p>
+              </div>
+            </div>
+            <input type="file" id="importFileInput" accept=".json,application/json" class="sr-only">
+            <button type="button" class="btn-outline full-width" id="btnImportJson">Pilih File Backup (.json)</button>
+          </div>
+
+          <div class="surface-card backup-action-card danger-card">
+            <div class="backup-action-head">
+              <div class="action-icon danger">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="1 4 1 10 7 10"/>
+                  <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/>
+                </svg>
+              </div>
+              <div>
+                <h3>Reset &amp; Kelola Data</h3>
+                <p>Kembalikan ke data contoh penggunaan, atau kosongkan seluruh data untuk mulai mencatat dari awal. Pastikan sudah export JSON terlebih dahulu.</p>
+              </div>
+            </div>
+            <div class="backup-btn-row">
+              <button type="button" class="btn-outline" id="btnResetSeed">Data Contoh</button>
+              <button type="button" class="btn-danger-outline" id="btnClearAllData">Kosongkan Data</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Floating Action Button (Thumb Zone) -->
+    <button type="button" class="fab" id="btnFabAddService" aria-label="Catat Servis Baru">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">
+        <line x1="12" y1="5" x2="12" y2="19"/>
+        <line x1="5" y1="12" x2="19" y2="12"/>
+      </svg>
+      <span>Catat Servis</span>
+    </button>
+
+    <!-- Bottom Navigation Bar (4 Tabs, One-Handed) -->
+    <nav class="bottom-nav" aria-label="Navigasi utama">
+      <button type="button" class="nav-item active" data-nav="riwayat" aria-current="page">
+        <span class="nav-pill">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/>
+            <polyline points="12 6 12 12 16 14"/>
+          </svg>
+        </span>
+        <span class="nav-label">Riwayat</span>
+      </button>
+
+      <button type="button" class="nav-item" data-nav="pr">
+        <span class="nav-pill">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 11l3 3L22 4"/>
+            <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+          </svg>
+          <span class="nav-badge hidden" id="navPrBadge">0</span>
+        </span>
+        <span class="nav-label">PR / Rencana</span>
+      </button>
+
+      <button type="button" class="nav-item" data-nav="kendaraan">
+        <span class="nav-pill">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="5.5" cy="17.5" r="3.5"/>
+            <circle cx="18.5" cy="17.5" r="3.5"/>
+            <path d="M15 6a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm-3 11.5V14l-3-3 4-3 2 3h2"/>
+          </svg>
+        </span>
+        <span class="nav-label">Kendaraan</span>
+      </button>
+
+      <button type="button" class="nav-item" data-nav="backup">
+        <span class="nav-pill">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+            <polyline points="17 21 17 13 7 13 7 21"/>
+            <polyline points="7 3 7 8 15 8"/>
+          </svg>
+        </span>
+        <span class="nav-label">Backup</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- BOTTOM SHEET: CATAT / EDIT SERVIS -->
+  <div class="sheet-overlay" id="serviceSheetOverlay" aria-hidden="true">
+    <div class="sheet-container" role="dialog" aria-modal="true" aria-labelledby="serviceSheetTitle">
+      <div class="sheet-handle-wrap"><span class="sheet-handle"></span></div>
+      <div class="sheet-header">
+        <h2 id="serviceSheetTitle">Catat Servis Baru</h2>
+        <button type="button" class="icon-close-btn" data-close-sheet="serviceSheetOverlay" aria-label="Tutup">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+
+      <form id="serviceForm" class="sheet-form" novalidate>
+        <div class="sheet-body">
+          <input type="hidden" id="serviceLogId">
+          <input type="hidden" id="serviceFromTodoId">
+
+          <!-- Banner when converting from PR -->
+          <div id="convertingPrBanner" class="pr-convert-banner hidden">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+              <polyline points="22 4 12 14.01 9 11.01"/>
+            </svg>
+            <div id="convertingPrText"></div>
+          </div>
+
+          <div class="form-group">
+            <label for="serviceVehicle">Kendaraan</label>
+            <select id="serviceVehicle" class="form-control" required></select>
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="serviceDate">Tanggal Servis</label>
+              <input type="date" id="serviceDate" class="form-control" required>
+            </div>
+            <div class="form-group">
+              <label for="serviceOdometer">Odometer (km)</label>
+              <input
+                type="text"
+                inputmode="numeric"
+                pattern="[0-9]*"
+                id="serviceOdometer"
+                class="form-control"
+                placeholder="Opsional"
+              >
+            </div>
+          </div>
+
+          <div class="form-group">
+            <div class="items-label-row">
+              <label>Rincian Sparepart &amp; Jasa</label>
+              <span class="items-hint">Kosongkan harga jika belum tahu</span>
+            </div>
+            <div id="serviceItemsContainer" class="service-items-list"></div>
+            <button type="button" class="btn-add-item" id="btnAddServiceItem">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+                <line x1="12" y1="5" x2="12" y2="19"/>
+                <line x1="5" y1="12" x2="19" y2="12"/>
+              </svg>
+              <span>Tambah Item Sparepart / Jasa</span>
+            </button>
+          </div>
+
+          <div class="form-group">
+            <label>Kategori Pengingat (Otomatis Terdeteksi)</label>
+            <div class="tag-toggle-row">
+              <button type="button" class="tag-toggle-chip" id="tagToggleOil" data-service-tag="oil">
+                <span class="tag-check" aria-hidden="true">&#10003;</span>
+                <span>Ganti Oli</span>
+              </button>
+              <button type="button" class="tag-toggle-chip" id="tagToggleService" data-service-tag="service">
+                <span class="tag-check" aria-hidden="true">&#10003;</span>
+                <span>Servis Rutin</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="serviceNotes">Catatan Tambahan (Opsional)</label>
+            <textarea id="serviceNotes" class="form-control form-textarea" rows="2" placeholder="Contoh: Bengkel AHASS, oli Shell Advance, nota di Google Drive..."></textarea>
+          </div>
+        </div>
+
+        <div class="sheet-footer">
+          <div class="live-total-row">
+            <span>Total Biaya</span>
+            <strong id="serviceLiveTotal">Rp 0</strong>
+          </div>
+          <button type="submit" class="btn-primary full-width btn-lg" id="btnSaveService">Simpan Riwayat</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- BOTTOM SHEET: TAMBAH / EDIT PR -->
+  <div class="sheet-overlay" id="todoSheetOverlay" aria-hidden="true">
+    <div class="sheet-container" role="dialog" aria-modal="true" aria-labelledby="todoSheetTitle">
+      <div class="sheet-handle-wrap"><span class="sheet-handle"></span></div>
+      <div class="sheet-header">
+        <h2 id="todoSheetTitle">Tambah PR Sparepart</h2>
+        <button type="button" class="icon-close-btn" data-close-sheet="todoSheetOverlay" aria-label="Tutup">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+
+      <form id="todoForm" class="sheet-form" novalidate>
+        <div class="sheet-body">
+          <input type="hidden" id="todoId">
+
+          <div class="form-group">
+            <label for="todoVehicle">Kendaraan</label>
+            <select id="todoVehicle" class="form-control" required></select>
+          </div>
+
+          <div class="form-group">
+            <label for="todoText">Komponen yang Perlu Diganti / Dicek</label>
+            <input
+              type="text"
+              id="todoText"
+              class="form-control"
+              placeholder="Contoh: Filter oli kotor, karet v-belt retak..."
+              required
+            >
+          </div>
+
+          <div class="form-group">
+            <label for="todoDate">Tanggal Catat</label>
+            <input type="date" id="todoDate" class="form-control" required>
+          </div>
+        </div>
+
+        <div class="sheet-footer">
+          <button type="submit" class="btn-amber full-width btn-lg" id="btnSaveTodo">Simpan ke Daftar PR</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- BOTTOM SHEET: TAMBAH / EDIT KENDARAAN -->
+  <div class="sheet-overlay" id="vehicleSheetOverlay" aria-hidden="true">
+    <div class="sheet-container" role="dialog" aria-modal="true" aria-labelledby="vehicleSheetTitle">
+      <div class="sheet-handle-wrap"><span class="sheet-handle"></span></div>
+      <div class="sheet-header">
+        <h2 id="vehicleSheetTitle">Tambah Kendaraan</h2>
+        <button type="button" class="icon-close-btn" data-close-sheet="vehicleSheetOverlay" aria-label="Tutup">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+
+      <form id="vehicleForm" class="sheet-form" novalidate>
+        <div class="sheet-body">
+          <input type="hidden" id="vehicleId">
+
+          <div class="form-group">
+            <label for="vehicleName">Nama Kendaraan</label>
+            <input
+              type="text"
+              id="vehicleName"
+              class="form-control"
+              placeholder="Contoh: Vario 160, Avanza, Beat..."
+              required
+            >
+          </div>
+
+          <div class="form-group">
+            <label>Jenis Kendaraan</label>
+            <div class="type-selector" id="vehicleTypeSelector" role="radiogroup" aria-label="Jenis Kendaraan">
+              <button type="button" class="type-chip active" data-type="Motor">Motor</button>
+              <button type="button" class="type-chip" data-type="Mobil">Mobil</button>
+              <button type="button" class="type-chip" data-type="Lainnya">Lainnya</button>
+            </div>
+            <input type="hidden" id="vehicleType" value="Motor">
+          </div>
+
+          <div class="form-group">
+            <label for="vehiclePlate">Plat Nomor (Opsional)</label>
+            <input
+              type="text"
+              id="vehiclePlate"
+              class="form-control"
+              placeholder="Contoh: D 1234 ABC"
+              autocapitalize="characters"
+            >
+          </div>
+
+          <div class="form-group">
+            <label for="vehicleNotes">Catatan Khusus (Opsional)</label>
+            <textarea
+              id="vehicleNotes"
+              class="form-control form-textarea"
+              rows="2"
+              placeholder="Contoh: Arsip nota & STNK di Google Drive..."
+            ></textarea>
+          </div>
+
+          <div class="reminder-config-box">
+            <div class="reminder-config-title">Pengingat Ganti Oli &amp; Servis</div>
+            <div class="form-row-2">
+              <div class="form-group" style="margin-bottom:8px;">
+                <label for="vehicleOilMonths">Ganti Oli (Bulan)</label>
+                <select id="vehicleOilMonths" class="form-control">
+                  <option value="1">Tiap 1 bulan</option>
+                  <option value="2" selected>Tiap 2 bulan</option>
+                  <option value="3">Tiap 3 bulan</option>
+                  <option value="4">Tiap 4 bulan</option>
+                  <option value="6">Tiap 6 bulan</option>
+                </select>
+              </div>
+              <div class="form-group" style="margin-bottom:8px;">
+                <label for="vehicleOilKm">Atau Tiap (km)</label>
+                <input type="text" inputmode="numeric" id="vehicleOilKm" class="form-control" placeholder="2.000">
+              </div>
+            </div>
+            <div class="form-row-2">
+              <div class="form-group" style="margin-bottom:0;">
+                <label for="vehicleServiceMonths">Servis Rutin (Bulan)</label>
+                <select id="vehicleServiceMonths" class="form-control">
+                  <option value="3">Tiap 3 bulan</option>
+                  <option value="4">Tiap 4 bulan</option>
+                  <option value="6" selected>Tiap 6 bulan</option>
+                  <option value="9">Tiap 9 bulan</option>
+                  <option value="12">Tiap 12 bulan</option>
+                </select>
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label for="vehicleServiceKm">Atau Tiap (km)</label>
+                <input type="text" inputmode="numeric" id="vehicleServiceKm" class="form-control" placeholder="6.000">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="sheet-footer">
+          <button type="submit" class="btn-primary full-width btn-lg" id="btnSaveVehicle">Simpan Kendaraan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- BOTTOM SHEET: ATUR PENGINGAT & NOTIFIKASI -->
+  <div class="sheet-overlay" id="reminderSheetOverlay" aria-hidden="true">
+    <div class="sheet-container" role="dialog" aria-modal="true" aria-labelledby="reminderSheetTitle">
+      <div class="sheet-handle-wrap"><span class="sheet-handle"></span></div>
+      <div class="sheet-header">
+        <h2 id="reminderSheetTitle">Atur Jadwal Pengingat</h2>
+        <button type="button" class="icon-close-btn" data-close-sheet="reminderSheetOverlay" aria-label="Tutup">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+
+      <form id="reminderForm" class="sheet-form" novalidate>
+        <div class="sheet-body">
+          <input type="hidden" id="reminderVehicleId">
+
+          <div class="notif-status-box" id="notifStatusBox">
+            <div class="notif-status-text">
+              <strong>Notifikasi Browser HP</strong>
+              <span id="notifStatusDesc">Aktifkan agar muncul pengingat saat aplikasi dibuka.</span>
+            </div>
+            <button type="button" class="btn-tonal-emerald" id="btnEnableNotif">Aktifkan</button>
+          </div>
+
+          <div class="form-group">
+            <label for="reminderVehicleSelect">Pilih Kendaraan</label>
+            <select id="reminderVehicleSelect" class="form-control"></select>
+          </div>
+
+          <div class="reminder-config-box">
+            <div class="reminder-config-title">Jadwal Ganti Oli</div>
+            <div class="form-row-2">
+              <div class="form-group" style="margin-bottom:0;">
+                <label for="remOilMonths">Interval Waktu</label>
+                <select id="remOilMonths" class="form-control">
+                  <option value="1">Tiap 1 bulan</option>
+                  <option value="2">Tiap 2 bulan</option>
+                  <option value="3">Tiap 3 bulan</option>
+                  <option value="4">Tiap 4 bulan</option>
+                  <option value="6">Tiap 6 bulan</option>
+                </select>
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label for="remOilKm">Interval Jarak (km)</label>
+                <input type="text" inputmode="numeric" id="remOilKm" class="form-control" placeholder="2.000">
+              </div>
+            </div>
+          </div>
+
+          <div class="reminder-config-box" style="margin-top:12px;">
+            <div class="reminder-config-title">Jadwal Servis Rutin (Injeksi / CVT / Mesin)</div>
+            <div class="form-row-2">
+              <div class="form-group" style="margin-bottom:0;">
+                <label for="remServiceMonths">Interval Waktu</label>
+                <select id="remServiceMonths" class="form-control">
+                  <option value="3">Tiap 3 bulan</option>
+                  <option value="4">Tiap 4 bulan</option>
+                  <option value="6">Tiap 6 bulan</option>
+                  <option value="9">Tiap 9 bulan</option>
+                  <option value="12">Tiap 12 bulan</option>
+                </select>
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label for="remServiceKm">Interval Jarak (km)</label>
+                <input type="text" inputmode="numeric" id="remServiceKm" class="form-control" placeholder="6.000">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="sheet-footer">
+          <button type="submit" class="btn-primary full-width btn-lg">Simpan Jadwal Pengingat</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- BOTTOM SHEET: PANDUAN PASANG APLIKASI (PWA) -->
+  <div class="sheet-overlay" id="installSheetOverlay" aria-hidden="true">
+    <div class="sheet-container sheet-compact" role="dialog" aria-modal="true" aria-labelledby="installSheetTitle">
+      <div class="sheet-handle-wrap"><span class="sheet-handle"></span></div>
+      <div class="sheet-header">
+        <h2 id="installSheetTitle">Pasang Servisinkita di HP</h2>
+        <button type="button" class="icon-close-btn" data-close-sheet="installSheetOverlay" aria-label="Tutup">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+      <div class="sheet-body">
+        <p class="install-guide-intro">Servisinkita adalah <strong>Web App (PWA)</strong> ringan — tidak perlu Play Store dan tetap bisa dibuka saat offline di bengkel.</p>
+        <div class="install-steps-card">
+          <div class="install-step-title">Android (Google Chrome)</div>
+          <ol class="install-step-list">
+            <li>Ketuk ikon menu titik tiga (<strong>&#8942;</strong>) di pojok kanan atas Chrome.</li>
+            <li>Pilih <strong>Instal aplikasi</strong> atau <strong>Tambahkan ke Layar utama</strong>.</li>
+            <li>Ketuk <strong>Instal</strong> — ikon Servisinkita langsung muncul di layar HP.</li>
+          </ol>
+        </div>
+        <div class="install-steps-card" style="margin-top:10px;">
+          <div class="install-step-title">iPhone (Safari)</div>
+          <ol class="install-step-list">
+            <li>Ketuk tombol <strong>Bagikan (Share)</strong> di bagian bawah layar.</li>
+            <li>Pilih <strong>Tambahkan ke Layar Utama (Add to Home Screen)</strong>.</li>
+            <li>Ketuk <strong>Tambah</strong>.</li>
+          </ol>
+        </div>
+      </div>
+      <div class="sheet-footer">
+        <button type="button" class="btn-primary full-width hidden" id="btnSheetInstallNow" style="margin-bottom:8px;">Instal Aplikasi Sekarang</button>
+        <button type="button" class="btn-outline full-width" data-close-sheet="installSheetOverlay">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- BOTTOM SHEET: KONFIRMASI -->
+  <div class="sheet-overlay" id="confirmSheetOverlay" aria-hidden="true">
+    <div class="sheet-container sheet-compact" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle">
+      <div class="sheet-handle-wrap"><span class="sheet-handle"></span></div>
+      <div class="sheet-body confirm-body">
+        <h2 id="confirmTitle" class="confirm-title">Konfirmasi</h2>
+        <p id="confirmMessage" class="confirm-message"></p>
+      </div>
+      <div class="sheet-footer confirm-actions">
+        <button type="button" class="btn-outline" data-close-sheet="confirmSheetOverlay">Batal</button>
+        <button type="button" class="btn-danger" id="btnConfirmAction">Ya, Lanjutkan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="./seed-data.js?v=2"></script>
+  <script src="./app.js?v=2"></script>
+</body>
+</html>
